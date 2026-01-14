@@ -1,0 +1,124 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+// 用户模型
+model User {
+  id           String      @id @default(uuid())
+  username     String      @unique
+  email        String      @unique
+  passwordHash String      @map("password_hash")
+  name         String
+  phone        String?
+  idCard       String?     @map("id_card")
+  role         String      @default("reader") // reader, admin, system_admin
+  status       String      @default("active") // active, inactive, suspended
+  creditScore  Int         @default(100) @map("credit_score")
+  createdAt    DateTime    @default(now()) @map("created_at")
+  updatedAt    DateTime    @updatedAt @map("updated_at")
+
+  borrowings   Borrowing[]
+  reservations Reservation[]
+  logs         UserLog[]
+
+  @@map("users")
+}
+
+// 图书模型
+model Book {
+  id              String      @id @default(uuid())
+  isbn            String      @unique
+  title           String
+  author          String
+  publisher       String?
+  publishDate     DateTime?   @map("publish_date")
+  categoryId      String?     @map("category_id")
+  description     String?
+  totalCopies     Int         @default(1) @map("total_copies")
+  availableCopies Int         @default(1) @map("available_copies")
+  location        String?
+  status          String      @default("available") // available, borrowed, reserved, maintenance
+  coverImage      String?     @map("cover_image")
+  createdAt       DateTime    @default(now()) @map("created_at")
+  updatedAt       DateTime    @updatedAt @map("updated_at")
+
+  category     Category?     @relation(fields: [categoryId], references: [id])
+  borrowings   Borrowing[]
+  reservations Reservation[]
+
+  @@map("books")
+}
+
+// 图书分类
+model Category {
+  id          String   @id @default(uuid())
+  name        String
+  parentId    String?  @map("parent_id")
+  description String?
+  sortOrder   Int      @default(0) @map("sort_order")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  parent   Category?  @relation("CategoryHierarchy", fields: [parentId], references: [id])
+  children Category[] @relation("CategoryHierarchy")
+  books    Book[]
+
+  @@map("categories")
+}
+
+// 借阅记录
+model Borrowing {
+  id         String    @id @default(uuid())
+  userId     String    @map("user_id")
+  bookId     String    @map("book_id")
+  borrowDate DateTime  @default(now()) @map("borrow_date")
+  dueDate    DateTime  @map("due_date")
+  returnDate DateTime? @map("return_date")
+  status     String    @default("active") // active, returned, overdue, renewed
+  renewCount Int       @default(0) @map("renew_count")
+  fineAmount Decimal?  @default(0) @map("fine_amount")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id])
+  book Book @relation(fields: [bookId], references: [id])
+
+  @@map("borrowings")
+}
+
+// 预约记录
+model Reservation {
+  id              String   @id @default(uuid())
+  userId          String   @map("user_id")
+  bookId          String   @map("book_id")
+  reservationDate DateTime @default(now()) @map("reservation_date")
+  expireDate      DateTime @map("expire_date")
+  status          String   @default("active") // active, fulfilled, expired, cancelled
+  queuePosition   Int      @map("queue_position")
+
+  user User @relation(fields: [userId], references: [id])
+  book Book @relation(fields: [bookId], references: [id])
+
+  @@map("reservations")
+}
+
+// 用户操作日志
+model UserLog {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  action    String
+  details   String?
+  ipAddress String?  @map("ip_address")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("user_logs")
+}
