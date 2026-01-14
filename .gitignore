@@ -12,7 +12,7 @@ dist
 dist-ssr
 *.local
 .env
-prisma/dev.db
+# prisma/dev.db  <-- Un-ignored for Vercel Demo
 
 # Editor directories and files
 .vscode/*
