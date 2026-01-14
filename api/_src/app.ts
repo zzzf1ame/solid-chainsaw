@@ -44,20 +44,7 @@ app.use('/api/admin', adminRoutes)
 app.use('/api/users', userRoutes)
 app.use('/api/reservations', reservationRoutes)
 
-/**
- * health
- */
-app.use(
-  '/api/health',
-  (req: Request, res: Response, next: NextFunction): void => {
-    res.status(200).json({
-      success: true,
-      message: 'ok',
-    })
-  },
-)
-
-app.use('/api/health/db', async (req: Request, res: Response) => {
+app.get('/api/health/db', async (req: Request, res: Response) => {
   const raw = process.env.DATABASE_URL
   const trimmed = raw?.trim()
   const hasQuotes = !!trimmed && (/^['"]/u.test(trimmed) || /['"]$/u.test(trimmed))
@@ -109,6 +96,13 @@ app.use('/api/health/db', async (req: Request, res: Response) => {
       url: urlInfo,
     })
   }
+})
+
+app.get('/api/health', (req: Request, res: Response) => {
+  res.status(200).json({
+    success: true,
+    message: 'ok',
+  })
 })
 
 /**
