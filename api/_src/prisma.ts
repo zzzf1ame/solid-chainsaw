@@ -6,21 +6,38 @@ let prisma: PrismaClient;
 
 if (process.env.NODE_ENV === 'production') {
   // Vercel / Production environment
-  // Copy database to /tmp to allow write access (ephemeral)
   const dbFileName = 'dev.db';
-  const sourcePath = path.join(process.cwd(), 'prisma', dbFileName);
+  
+  // Try multiple locations for the source DB
+  // 1. Current working directory + prisma/dev.db (standard)
+  // 2. Current working directory + dev.db (sometimes flattened)
+  // 3. __dirname + /../../prisma/dev.db (relative to compiled file)
+  const possiblePaths = [
+    path.join(process.cwd(), 'prisma', dbFileName),
+    path.join(process.cwd(), dbFileName),
+    path.join(__dirname, '..', '..', 'prisma', dbFileName),
+  ];
+
+  let sourcePath = '';
+  for (const p of possiblePaths) {
+    if (fs.existsSync(p)) {
+      sourcePath = p;
+      break;
+    }
+  }
+
   const targetPath = path.join('/tmp', dbFileName);
 
   try {
-    // Always copy to ensure fresh start or persistence if /tmp is kept
-    // Note: Vercel functions might reuse /tmp across invocations
-    if (!fs.existsSync(targetPath)) {
-      if (fs.existsSync(sourcePath)) {
+    if (sourcePath) {
+      if (!fs.existsSync(targetPath)) {
         fs.copyFileSync(sourcePath, targetPath);
         console.log(`Database copied from ${sourcePath} to ${targetPath}`);
-      } else {
-        console.error(`Source database not found at ${sourcePath}`);
-        // Create empty file to avoid crash, though prisma might fail
+      }
+    } else {
+      console.warn('Could not find source database file in:', possiblePaths);
+      // Fallback: create empty DB if missing (will likely fail query but prevent crash)
+      if (!fs.existsSync(targetPath)) {
         fs.writeFileSync(targetPath, '');
       }
     }
