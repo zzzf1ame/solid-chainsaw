@@ -37,14 +37,18 @@ export const register = async (req: Request, res: Response) => {
     });
 
     // 记录日志
-    await prisma.userLog.create({
-      data: {
-        userId: user.id,
-        action: 'REGISTER',
-        details: `User registered: ${username}`,
-        ipAddress: req.ip
-      }
-    });
+    try {
+      await prisma.userLog.create({
+        data: {
+          userId: user.id,
+          action: 'REGISTER',
+          details: `User registered: ${username}`,
+          ipAddress: req.ip || 'unknown'
+        }
+      });
+    } catch (logError) {
+      console.error('Failed to create log:', logError);
+    }
 
     res.status(201).json({
       message: '注册成功',
@@ -95,14 +99,18 @@ export const login = async (req: Request, res: Response) => {
     );
 
     // 记录日志
-    await prisma.userLog.create({
-      data: {
-        userId: user.id,
-        action: 'LOGIN',
-        details: 'User logged in',
-        ipAddress: req.ip
-      }
-    });
+    try {
+      await prisma.userLog.create({
+        data: {
+          userId: user.id,
+          action: 'LOGIN',
+          details: 'User logged in',
+          ipAddress: req.ip || 'unknown'
+        }
+      });
+    } catch (logError) {
+      console.error('Failed to create log:', logError);
+    }
 
     res.json({
       token,
