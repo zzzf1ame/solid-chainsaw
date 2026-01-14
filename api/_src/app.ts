@@ -24,8 +24,18 @@ import reservationRoutes from './routes/reservations.js'
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
-// load env
-dotenv.config()
+// load env only in dev
+if (process.env.NODE_ENV !== 'production') {
+  dotenv.config()
+}
+
+console.log('Server starting...')
+console.log('NODE_ENV:', process.env.NODE_ENV)
+console.log('DATABASE_URL present:', !!process.env.DATABASE_URL)
+if (process.env.DATABASE_URL) {
+  console.log('DATABASE_URL length:', process.env.DATABASE_URL.length)
+  console.log('DATABASE_URL start:', process.env.DATABASE_URL.substring(0, 10) + '...')
+}
 
 const app: express.Application = express()
 
