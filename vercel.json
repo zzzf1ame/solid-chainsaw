@@ -1,4 +1,5 @@
 {
+  "buildCommand": "tsc -b && vite build && npx prisma migrate deploy",
   "rewrites": [
     {
       "source": "/api/(.*)",
