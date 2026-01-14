@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import prisma from '../prisma';
+import prisma from '../prisma.js';
 
 // 获取图书列表 (支持分页和搜索)
 export const getBooks = async (req: Request, res: Response) => {

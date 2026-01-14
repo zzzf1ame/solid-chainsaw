@@ -1,6 +1,6 @@
 import { Router } from 'express';
-import { borrowBook, returnBook, renewBook, getMyBorrowings, getAllBorrowings } from '../controllers/borrowingController';
-import { authMiddleware, adminMiddleware } from '../middleware/auth';
+import { borrowBook, returnBook, renewBook, getMyBorrowings, getAllBorrowings } from '../controllers/borrowingController.js';
+import { authMiddleware, adminMiddleware } from '../middleware/auth.js';
 
 const router = Router();
 

@@ -1,7 +1,7 @@
 import { Router } from 'express';
-import { getDashboardStats } from '../controllers/adminController';
-import { getUsers, updateUser } from '../controllers/userController';
-import { authMiddleware, adminMiddleware } from '../middleware/auth';
+import { getDashboardStats } from '../controllers/adminController.js';
+import { getUsers, updateUser } from '../controllers/userController.js';
+import { authMiddleware, adminMiddleware } from '../middleware/auth.js';
 
 const router = Router();
 

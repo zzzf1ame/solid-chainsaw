@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import prisma from '../prisma';
+import prisma from '../prisma.js';
 
 // 获取用户列表 (管理员)
 export const getUsers = async (req: Request, res: Response) => {

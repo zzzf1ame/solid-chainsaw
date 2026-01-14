@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import prisma from '../prisma';
+import prisma from '../prisma.js';
 
 // 借书
 export const borrowBook = async (req: Request, res: Response) => {

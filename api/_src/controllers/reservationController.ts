@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import prisma from '../prisma';
+import prisma from '../prisma.js';
 
 // 创建预约
 export const createReservation = async (req: Request, res: Response) => {
