@@ -15,6 +15,17 @@ function getSanitizedDatabaseUrl(): string | undefined {
   return value || undefined;
 }
 
+// Debug environment variables (without revealing values)
+console.log('Environment Keys:', Object.keys(process.env).sort().join(', '));
+const dbUrl = process.env.DATABASE_URL;
+console.log('DATABASE_URL present:', !!dbUrl);
+if (dbUrl) {
+    console.log('DATABASE_URL length:', dbUrl.length);
+    console.log('DATABASE_URL prefix:', dbUrl.substring(0, 15));
+} else {
+    console.error('CRITICAL: DATABASE_URL is missing from process.env');
+}
+
 const databaseUrl = getSanitizedDatabaseUrl();
 
 export const prisma =
