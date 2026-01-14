@@ -6,9 +6,13 @@ const globalForPrisma = global as unknown as { prisma: PrismaClient };
 function getSanitizedDatabaseUrl(): string | undefined {
   const raw = process.env.DATABASE_URL;
   if (!raw) return undefined;
-  const trimmed = raw.trim();
-  const withoutQuotes = trimmed.replace(/^['"]|['"]$/g, '');
-  return withoutQuotes.trim();
+  let value = raw.trim();
+  const prefixMatch = value.match(/^DATABASE_URL\s*=\s*(.*)$/i);
+  if (prefixMatch?.[1]) value = prefixMatch[1].trim();
+  value = value.replace(/^['\"]+|['\"]+$/g, '').trim();
+  value = value.replace(/[\r\n\t\s]+/g, '');
+  if (value.startsWith('postgres://')) value = `postgresql://${value.slice('postgres://'.length)}`;
+  return value || undefined;
 }
 
 const databaseUrl = getSanitizedDatabaseUrl();
