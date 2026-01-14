@@ -11,6 +11,7 @@ import cors from 'cors'
 import path from 'path'
 import dotenv from 'dotenv'
 import { fileURLToPath } from 'url'
+import prisma from './prisma.js'
 import authRoutes from './routes/auth.js'
 import bookRoutes from './routes/books.js'
 import borrowingRoutes from './routes/borrowings.js'
@@ -55,6 +56,60 @@ app.use(
     })
   },
 )
+
+app.use('/api/health/db', async (req: Request, res: Response) => {
+  const raw = process.env.DATABASE_URL
+  const trimmed = raw?.trim()
+  const hasQuotes = !!trimmed && (/^['"]/u.test(trimmed) || /['"]$/u.test(trimmed))
+
+  let sanitized: string | undefined
+  if (trimmed) {
+    const prefixMatch = trimmed.match(/^DATABASE_URL\s*=\s*(.*)$/i)
+    sanitized = (prefixMatch?.[1] ?? trimmed).trim().replace(/^['\"]+|['\"]+$/g, '').trim()
+    sanitized = sanitized.replace(/[\r\n\t\s]+/g, '')
+    if (sanitized.startsWith('postgres://')) sanitized = `postgresql://${sanitized.slice('postgres://'.length)}`
+  }
+
+  const urlInfo: any = {
+    hasDatabaseUrl: !!raw,
+    hasQuotes,
+    startsWithPostgres: !!sanitized && (sanitized.startsWith('postgresql://') || sanitized.startsWith('mysql://')),
+  }
+
+  if (sanitized) {
+    try {
+      const u = new URL(sanitized)
+      urlInfo.protocol = u.protocol
+      urlInfo.hostname = u.hostname
+      urlInfo.port = u.port || undefined
+      urlInfo.pathname = u.pathname
+      urlInfo.searchParams = Array.from(u.searchParams.keys())
+    } catch {
+      urlInfo.urlParseError = true
+    }
+  }
+
+  try {
+    await prisma.$queryRaw`SELECT 1`
+    res.status(200).json({
+      success: true,
+      db: { ok: true },
+      url: urlInfo,
+    })
+  } catch (e: any) {
+    res.status(500).json({
+      success: false,
+      db: {
+        ok: false,
+        name: e?.name,
+        code: e?.code,
+        clientVersion: e?.clientVersion,
+        message: typeof e?.message === 'string' ? e.message.slice(0, 300) : undefined,
+      },
+      url: urlInfo,
+    })
+  }
+})
 
 /**
  * error handler middleware
